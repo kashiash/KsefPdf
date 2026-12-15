@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>KsefPdf</RootNamespace>
+    <AssemblyName>KsefPdf</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Komercyjna zależność: wymaga licencji DevExpress (patrz README). -->
+    <PackageReference Include="DevExpress.Document.Processor" Version="26.1.7" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonty\Roboto-Regular.ttf" LogicalName="Roboto-Regular.ttf" />
+    <EmbeddedResource Include="Fonty\Roboto-Medium.ttf" LogicalName="Roboto-Medium.ttf" />
+    <EmbeddedResource Include="kraje.txt" LogicalName="kraje.txt" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

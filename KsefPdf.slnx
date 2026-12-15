@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/KsefPdf/KsefPdf.csproj" />
+  <Project Path="tests/KsefPdf.Tests/KsefPdf.Tests.csproj" />
+</Solution>

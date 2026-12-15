@@ -3,19 +3,19 @@ using QRCoder;
 
 namespace KsefPdf;
 
-internal abstract record Rysunek(int Warstwa)
+public abstract record Rysunek(int Warstwa)
 {
     public abstract Rysunek Przesun(double dy);
 }
-internal sealed record Napis(string Tekst, double X, double Y, Slowo Styl, double Szerokosc) : Rysunek(1)
+public sealed record Napis(string Tekst, double X, double Y, Slowo Styl, double Szerokosc) : Rysunek(1)
 {
     public override Rysunek Przesun(double dy) => this with { Y = Y + dy };
 }
-internal sealed record Linia(double X1, double Y1, double X2, double Y2, double Grubosc, string Kolor) : Rysunek(1)
+public sealed record Linia(double X1, double Y1, double X2, double Y2, double Grubosc, string Kolor) : Rysunek(1)
 {
     public override Rysunek Przesun(double dy) => this with { Y1 = Y1 + dy, Y2 = Y2 + dy };
 }
-internal sealed record Prostokat(double X, double Y, double W, double H, string Kolor, int Poziom) : Rysunek(Poziom)
+public sealed record Prostokat(double X, double Y, double W, double H, string Kolor, int Poziom) : Rysunek(Poziom)
 {
     public override Rysunek Przesun(double dy) => this with { Y = Y + dy };
 }

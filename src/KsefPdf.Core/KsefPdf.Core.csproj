@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>KsefPdf</RootNamespace>
+    <AssemblyName>KsefPdf.Core</AssemblyName>
+  </PropertyGroup>
+  <PropertyGroup Label="Paczka NuGet">
+    <PackageId>KsefPdf.Core</PackageId>
+    <!-- Wersję można nadpisać: dotnet pack -p:Version=1.2.3 (workflow robi to z tagu v*). -->
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Authors>kashiash</Authors>
+    <Description>Wspólny rdzeń bibliotek KsefPdf (KsefPdf.PdfSharp, KsefPdf): układ, łamanie wierszy i treść wizualizacji faktury KSeF FA(3), bez zależności od silnika PDF. Sam z siebie nie generuje PDF-a, użyj KsefPdf.PdfSharp (darmowy, MIT) albo KsefPdf (DevExpress). | Shared core of the KsefPdf libraries (KsefPdf.PdfSharp, KsefPdf): layout, line breaking and content of the KSeF FA(3) invoice visualization, with no PDF engine dependency. It does not produce PDF by itself, use KsefPdf.PdfSharp (free, MIT) or KsefPdf (DevExpress).</Description>
+    <PackageTags>ksef;e-faktura;fa3;pdf;invoice;poland</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/kashiash/KsefPdf</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kashiash/KsefPdf</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonty\Roboto-Regular.ttf" LogicalName="Roboto-Regular.ttf" />
+    <EmbeddedResource Include="Fonty\Roboto-Medium.ttf" LogicalName="Roboto-Medium.ttf" />
+    <EmbeddedResource Include="kraje.txt" LogicalName="kraje.txt" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

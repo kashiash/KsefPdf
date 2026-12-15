@@ -1,6 +1,6 @@
 namespace KsefPdf;
 
-internal enum Wyrownanie { Lewo, Srodek, Prawo }
+public enum Wyrownanie { Lewo, Srodek, Prawo }
 
 /// <summary>Dziedziczone są: rozmiar, grubość, kolor, wyrównanie, tło i link. Marginesy nie.</summary>
 internal sealed record Styl(double? Rozmiar = null, bool? Gruby = null, string? Kolor = null, Wyrownanie? Wyrownaj = null,

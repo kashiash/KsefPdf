@@ -29,9 +29,15 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
       - name: Build
         run: dotnet build KsefPdf.slnx -c Release -p:Version=${{ steps.ver.outputs.version }}
-      # Testy wymagają licencji DevExpress, a w repo nie ma żadnych kluczy: pomijamy.
+      # Testy wersji PdfSharp (bez licencji): dotnet test tests/KsefPdf.PdfSharp.Tests -c Release --no-build
+      - name: Test (PdfSharp, bez DevExpress)
+        run: dotnet test tests/KsefPdf.PdfSharp.Tests/KsefPdf.PdfSharp.Tests.csproj -c Release --no-build
+      # Testy wersji DevExpress wymagają licencji DevExpress, a w repo nie ma żadnych kluczy: pomijamy.
       - name: Pack
-        run: dotnet pack src/KsefPdf/KsefPdf.csproj -c Release --no-build -p:Version=${{ steps.ver.outputs.version }} -o artifacts
+        run: |
+          dotnet pack src/KsefPdf.Core/KsefPdf.Core.csproj -c Release --no-build -p:Version=${{ steps.ver.outputs.version }} -o artifacts
+          dotnet pack src/KsefPdf.PdfSharp/KsefPdf.PdfSharp.csproj -c Release --no-build -p:Version=${{ steps.ver.outputs.version }} -o artifacts
+          dotnet pack src/KsefPdf/KsefPdf.csproj -c Release --no-build -p:Version=${{ steps.ver.outputs.version }} -o artifacts
       - uses: actions/upload-artifact@v4
         with:
           name: nuget-packages

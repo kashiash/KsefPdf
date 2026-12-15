@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>KsefPdf.PdfSharp</RootNamespace>
+    <AssemblyName>KsefPdf.PdfSharp</AssemblyName>
+  </PropertyGroup>
+  <PropertyGroup Label="Paczka NuGet">
+    <PackageId>KsefPdf.PdfSharp</PackageId>
+    <!-- Wersję można nadpisać: dotnet pack -p:Version=1.2.3 (workflow robi to z tagu v*). -->
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Authors>kashiash</Authors>
+    <Description>DARMOWA wersja KsefPdf: generuje PDF-wizualizację faktury ustrukturyzowanej KSeF FA(3) z XML przez PDFsharp (MIT), bez DevExpress, bez Node.js, działa na Windows i Linux. Port na C# (niezależna reimplementacja) wizualizacji z CIRFMF/ksef-pdf-generator 1.1.48 (MIT). | FREE edition of KsefPdf: generates a PDF visualization of a KSeF FA(3) structured invoice from XML using PDFsharp (MIT), no DevExpress, no Node.js, runs on Windows and Linux. C# port (independent reimplementation) of the CIRFMF/ksef-pdf-generator 1.1.48 visualization (MIT).</Description>
+    <PackageTags>ksef;e-faktura;fa3;pdf;invoice;poland;pdfsharp</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/kashiash/KsefPdf</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kashiash/KsefPdf</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Uwaga: PDFsharp 6.5.x jest na licencji AGPL-3.0, dlatego przypinamy 6.2.4 (MIT). Nie podnosić bez sprawdzenia licencji. -->
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+    <!-- Podniesienie przejściowej zależności PDFsharp (8.0.1 ma znane luki NU1902/NU1903). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="8.0.2" />
+    <ProjectReference Include="..\KsefPdf.Core\KsefPdf.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>

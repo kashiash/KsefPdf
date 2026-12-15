@@ -7,7 +7,10 @@
 
 To port na C# (niezależna reimplementacja) wizualizacji z oficjalnej biblioteki [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) (Node.js/TypeScript, wersja 1.1.48, licencja MIT), zrobiony specjalnie pod C#/.NET. To nie jest fork gitowy: kod napisano od nowa w C#, a układ wizualizacji odwzorowano. Node.js nie jest potrzebny.
 
-> **Ważne: licencja DevExpress.**
+> **Nie masz licencji DevExpress? Użyj darmowej wersji: [`KsefPdf.PdfSharp`](src/KsefPdf.PdfSharp/README.md) (PDFsharp, licencja MIT).**
+> Ten sam układ i te same dane wejściowe, bez płatnych zależności, działa też na Linuxie. Różnice i przykład: sekcja "Darmowa wersja PdfSharp" niżej.
+
+> **Ważne: licencja DevExpress (dotyczy tylko paczki `KsefPdf`).**
 > PDF jest rysowany przez `PdfDocumentProcessor` z komercyjnego pakietu NuGet `DevExpress.Document.Processor` (testowana wersja 26.1.7).
 > Żeby używać tej biblioteki, musisz mieć własną, komercyjną licencję DevExpress.
 > To repozytorium nie zawiera binariów, licencji ani kluczy DevExpress.
@@ -19,7 +22,7 @@ To port na C# (niezależna reimplementacja) wizualizacji z oficjalnej biblioteki
 
 ## Instalacja
 
-Na razie bibliotekę dodajesz ze źródeł.
+Na razie bibliotekę dodajesz ze źródeł (darmowa wersja: `src/KsefPdf.PdfSharp/KsefPdf.PdfSharp.csproj`, wersja DevExpress: `src/KsefPdf/KsefPdf.csproj`).
 
 1. Sklonuj repozytorium: `git clone https://github.com/kashiash/KsefPdf.git`
 2. Dodaj referencję do projektu:
@@ -28,23 +31,54 @@ Na razie bibliotekę dodajesz ze źródeł.
 dotnet add reference ścieżka/do/KsefPdf/src/KsefPdf/KsefPdf.csproj
 ```
 
-Pakiet NuGet: przygotowany, jeszcze nie opublikowany (patrz "Publikacja NuGet" niżej).
+Pakiety NuGet: przygotowane, jeszcze nie opublikowane (patrz "Publikacja NuGet" niżej).
 
-Projekt celuje w `net10.0`. Zależności: `DevExpress.Document.Processor` (komercyjna) i `QRCoder` (MIT).
+Projekt celuje w `net10.0`. Zależności wersji DevExpress: `DevExpress.Document.Processor` (komercyjna) i `QRCoder` (MIT).
+
+## Trzy paczki
+
+| Paczka | Co to | Licencja silnika PDF |
+|---|---|---|
+| `KsefPdf.PdfSharp` | **Darmowa** wersja, rysuje przez PDFsharp 6.2.4 | MIT |
+| `KsefPdf` | Wersja DevExpress (`KsefPdfGenerator`), API bez zmian | komercyjna (DevExpress) |
+| `KsefPdf.Core` | Wspólny rdzeń: układ, łamanie, treść; bez silnika PDF | MIT |
+
+Wybierasz jedną z dwóch pierwszych, `KsefPdf.Core` dociąga się sam.
+
+## Darmowa wersja PdfSharp
+
+`src/KsefPdf.PdfSharp` (paczka `KsefPdf.PdfSharp`) robi to samo co wersja DevExpress, ale bez licencji komercyjnej: PDF rysuje PDFsharp (MIT), działa także na Linuxie.
+
+```csharp
+using KsefPdf.PdfSharp;
+
+byte[] xml = File.ReadAllBytes("faktura.xml");
+string link = KsefPdfSharpGenerator.LinkWeryfikacyjny(xml);
+byte[] pdf = KsefPdfSharpGenerator.Generuj(xml, "numer-ksef", link);
+```
+
+Czy układ jest identyczny? Układ liczy wspólny rdzeń (te same szerokości z metryk czcionki Roboto i te same złamania wierszy), silnik tylko rysuje. Sprawdzone jednorazowo na 1452 prawdziwych fakturach z KSeF (3012 stron łącznie): w każdej oba silniki dały tę samą liczbę stron i ten sam tekst na każdej stronie (0 różnic). Strona 1 fikcyjnej faktury wygląda tak samo, z różnicą rzędu 1 piksela w pionie ([`docs/przyklad-pdfsharp-strona1.png`](docs/przyklad-pdfsharp-strona1.png), obraz z wersji PdfSharp).
+
+Ograniczenia wersji PdfSharp:
+
+- PDFsharp przypięte do **6.2.4 (MIT)**; wersje 6.5.x są na licencji AGPL-3.0.
+- Biblioteka ustawia globalny `GlobalFontSettings.FontResolver` (jeśli aplikacja nie ma własnego; własny musi znać "Roboto" i "Roboto Medium").
+- Parzystość sprawdzono po tekście i liczbie stron, nie porównaniem pikseli.
+- Pozostałe ograniczenia jak w sekcji "Ograniczenia" niżej (tylko FA(3), kod QR niesprawdzony skanerem).
 
 ## Publikacja NuGet
 
-Stan: paczka jest przygotowana, jeszcze **nie opublikowana** na nuget.org. Instalacja z NuGet (`dotnet add package KsefPdf`) będzie możliwa po pierwszej publikacji. Paczka nie zawiera DevExpress. `DevExpress.Document.Processor` jest zwykłą zależnością NuGet, a licencję DevExpress masz mieć sam.
+Stan: paczki (`KsefPdf.Core`, `KsefPdf`, `KsefPdf.PdfSharp`) są przygotowane, jeszcze **nie opublikowane** na nuget.org. Instalacja z NuGet (`dotnet add package KsefPdf.PdfSharp` albo `dotnet add package KsefPdf`) będzie możliwa po pierwszej publikacji. Paczki nie zawierają DevExpress. `DevExpress.Document.Processor` jest zwykłą zależnością NuGet paczki `KsefPdf`, a licencję DevExpress masz mieć sam.
 
 Jak wydać wersję:
 
-1. W repozytorium: Settings → Secrets and variables → Actions → New repository secret. Nazwa: `NUGET_API_KEY`, wartość: klucz API z nuget.org (zakres: push, pakiet `KsefPdf`).
+1. W repozytorium: Settings → Secrets and variables → Actions → New repository secret. Nazwa: `NUGET_API_KEY`, wartość: klucz API z nuget.org (zakres: push, pakiety `KsefPdf*`).
 2. Utwórz i wypchnij tag: `git tag v0.1.0 && git push --tag`.
 3. Workflow `.github/workflows/nuget.yml` zbuduje paczkę z wersją z tagu, wgra artefakt i wypchnie go na nuget.org tylko wtedy, gdy sekret istnieje.
 
 Ręczne uruchomienie workflow (workflow_dispatch) działa w trybie suchym: buduje i pakuje, ale niczego nie publikuje.
 
-Lokalnie: `dotnet pack src/KsefPdf/KsefPdf.csproj -c Release -o <katalog>`.
+Lokalnie: `dotnet pack KsefPdf.slnx -c Release -o <katalog>` (pakuje trzy paczki). Nazwy `KsefPdf`, `KsefPdf.Core` i `KsefPdf.PdfSharp` były wolne na nuget.org w dniu sprawdzenia (2026-12-15).
 
 ## Przykład użycia
 
@@ -94,7 +128,7 @@ Faktura może zająć kilka stron. Numer strony jest w dolnym marginesie.
 - To **nie jest oficjalna wizualizacja Ministerstwa Finansów**. Nie ma jej wsparcia.
 - Nie ma gwarancji, że PDF jest zgodny 1:1 z wizualizacją MF. **Źródłem prawdy jest XML faktury**, nie PDF.
 - Kod QR **nie był sprawdzony skanowaniem telefonem**. Traktuj go jako niezweryfikowany. Link pod kodem możesz otworzyć ręcznie.
-- Zależność od DevExpress jest jedynym komercyjnym elementem. Zamiana silnika PDF (`src/KsefPdf/Rysowanie.cs`) na darmowy jest możliwa, ale jeszcze nie zrobiona.
+- Zależność od DevExpress dotyczy tylko paczki `KsefPdf`. Darmowa alternatywa: `KsefPdf.PdfSharp`.
 
 ## Testy i budowanie
 
@@ -103,7 +137,10 @@ dotnet build -c Release
 dotnet test -c Release
 ```
 
-Testy używają wyłącznie syntetycznej, fikcyjnej faktury (`tests/KsefPdf.Tests/FakturaSyntetyczna.cs`). Do uruchomienia potrzebna jest licencja DevExpress.
+Testy używają wyłącznie syntetycznej, fikcyjnej faktury (`tests/KsefPdf.Tests/FakturaSyntetyczna.cs`). 
+
+- `tests/KsefPdf.PdfSharp.Tests`: wersja darmowa, bez licencji DevExpress (ten projekt testuje CI na Linuksie).
+- `tests/KsefPdf.Tests`: wersja DevExpress oraz test parzystości obu silników (ta sama liczba stron i tekst); wymaga licencji DevExpress.
 
 ## Pochodzenie i atrybucja
 
@@ -120,6 +157,13 @@ Kod tego repozytorium: **MIT**, patrz [`LICENSE`](LICENSE). Licencja MIT dotyczy
 ---
 
 ## English
+
+> **No DevExpress license? Use the FREE edition: `KsefPdf.PdfSharp` (PDFsharp, MIT, Windows and Linux), see `src/KsefPdf.PdfSharp/README.md`.** Same shared layout core; on 1452 real invoices both editions gave the same page count and text. PDFsharp is pinned to 6.2.4 (6.5.x is AGPL-3.0).
+>
+> ```csharp
+> using KsefPdf.PdfSharp;
+> byte[] pdf = KsefPdfSharpGenerator.Generuj(xml, "ksef-number", KsefPdfSharpGenerator.LinkWeryfikacyjny(xml));
+> ```
 
 **KsefPdf turns a KSeF structured invoice (FA(3) XML) into a PDF visualization. No Node.js, no external services.**
 

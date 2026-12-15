@@ -5,7 +5,7 @@ using System.Text;
 namespace KsefPdf;
 
 /// <summary>Metryki TrueType (cmap, hmtx, hhea, kerning z GPOS). Szerokości i łamanie liczymy sami, jak pdfmake.</summary>
-internal sealed class Font
+public sealed class Font
 {
     public static readonly Font Zwykly = new("Roboto-Regular.ttf");
     public static readonly Font Gruby = new("Roboto-Medium.ttf");

@@ -1,6 +1,6 @@
 namespace KsefPdf;
 
-internal sealed class Slowo
+public sealed class Slowo
 {
     public string Tekst = "";
     public Font Font = Font.Zwykly;

@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="src/KsefPdf.Core/KsefPdf.Core.csproj" />
   <Project Path="src/KsefPdf/KsefPdf.csproj" />
+  <Project Path="src/KsefPdf.PdfSharp/KsefPdf.PdfSharp.csproj" />
   <Project Path="tests/KsefPdf.Tests/KsefPdf.Tests.csproj" />
+  <Project Path="tests/KsefPdf.PdfSharp.Tests/KsefPdf.PdfSharp.Tests.csproj" />
 </Solution>

@@ -28,12 +28,9 @@
   <ItemGroup>
     <!-- Komercyjna zależność: wymaga licencji DevExpress (patrz README). -->
     <PackageReference Include="DevExpress.Document.Processor" Version="26.1.7" />
-    <PackageReference Include="QRCoder" Version="1.8.0" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Fonty\Roboto-Regular.ttf" LogicalName="Roboto-Regular.ttf" />
-    <EmbeddedResource Include="Fonty\Roboto-Medium.ttf" LogicalName="Roboto-Medium.ttf" />
-    <EmbeddedResource Include="kraje.txt" LogicalName="kraje.txt" />
+    <ProjectReference Include="..\KsefPdf.Core\KsefPdf.Core.csproj" />
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="\" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>

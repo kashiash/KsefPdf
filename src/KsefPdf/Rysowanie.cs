@@ -5,7 +5,7 @@ using DevExpress.Pdf;
 namespace KsefPdf;
 
 /// <summary>Zapis stron przez PdfDocumentProcessor (DevExpress Office File API). Układ 72 dpi: jednostki to punkty.</summary>
-internal static class Rysowanie
+internal sealed class Rysowanie : IRysownik
 {
     static readonly Lazy<bool> fonts = new(() =>
     {
@@ -14,7 +14,7 @@ internal static class Rysowanie
         return true;
     });
 
-    public static byte[] Zapisz(IReadOnlyList<List<Rysunek>> pages)
+    public byte[] Zapisz(IReadOnlyList<IReadOnlyList<Rysunek>> pages)
     {
         _ = fonts.Value;
         using var processor = new PdfDocumentProcessor();
@@ -49,7 +49,7 @@ internal static class Rysowanie
                             g.AddLinkToUri(new RectangleF((float)n.X, (float)n.Y, (float)n.Szerokosc, (float)(n.Styl.Font.LineHeight * n.Styl.Rozmiar)), uri);
                         break;
                 }
-            processor.RenderNewPage(new PdfRectangle(0, 0, Skladacz.Szer, Skladacz.Wys), g, 72, 72);
+            processor.RenderNewPage(new PdfRectangle(0, 0, KsefPdfRdzen.SzerokoscStrony, KsefPdfRdzen.WysokoscStrony), g, 72, 72);
         }
 
         processor.Document.Creator = "KsefPdf";

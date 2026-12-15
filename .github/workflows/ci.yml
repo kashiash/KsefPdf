@@ -10,8 +10,23 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    # Biblioteka rysuje PDF przez DevExpress (GDI+/fonty); windows-latest jest najbezpieczniejszy.
+  pdfsharp:
+    # Wersja darmowa (rdzeń + PDFsharp): build i testy na Linuksie, bez licencji DevExpress.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore tests/KsefPdf.PdfSharp.Tests/KsefPdf.PdfSharp.Tests.csproj
+      - name: Build
+        run: dotnet build tests/KsefPdf.PdfSharp.Tests/KsefPdf.PdfSharp.Tests.csproj -c Release --no-restore
+      - name: Test
+        run: dotnet test tests/KsefPdf.PdfSharp.Tests/KsefPdf.PdfSharp.Tests.csproj -c Release --no-build
+
+  devexpress:
+    # Wersja DevExpress: tylko build (testy wymagają licencji DevExpress, w repo nie ma żadnych kluczy).
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,5 +37,3 @@ jobs:
         run: dotnet restore KsefPdf.slnx
       - name: Build
         run: dotnet build KsefPdf.slnx -c Release --no-restore
-      # Testy wymagają licencji DevExpress. Nie wpisujemy w repo żadnych kluczy,
-      # więc CI robi tylko build. Testy uruchom lokalnie: dotnet test -c Release

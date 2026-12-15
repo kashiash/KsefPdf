@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
+    <!-- Tylko do wyciągania tekstu z PDF w testach (Apache-2.0); nie trafia do paczki. -->
+    <PackageReference Include="PdfPig" Version="0.1.14" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KsefPdf.PdfSharp\KsefPdf.PdfSharp.csproj" />
+    <Compile Include="..\KsefPdf.Tests\FakturaSyntetyczna.cs" Link="FakturaSyntetyczna.cs" />
+  </ItemGroup>
+</Project>

@@ -5,6 +5,8 @@
 
 **KsefPdf zamienia XML faktury ustrukturyzowanej FA(3) z KSeF na PDF-wizualizację. Działa bez Node.js i bez zewnętrznych usług.**
 
+To port na C# (niezależna reimplementacja) wizualizacji z oficjalnej biblioteki [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) (Node.js/TypeScript, wersja 1.1.48, licencja MIT), zrobiony specjalnie pod C#/.NET. To nie jest fork gitowy: kod napisano od nowa w C#, a układ wizualizacji odwzorowano. Node.js nie jest potrzebny.
+
 > **Ważne: licencja DevExpress.**
 > PDF jest rysowany przez `PdfDocumentProcessor` z komercyjnego pakietu NuGet `DevExpress.Document.Processor` (testowana wersja 26.1.7).
 > Żeby używać tej biblioteki, musisz mieć własną, komercyjną licencję DevExpress.
@@ -26,9 +28,23 @@ Na razie bibliotekę dodajesz ze źródeł.
 dotnet add reference ścieżka/do/KsefPdf/src/KsefPdf/KsefPdf.csproj
 ```
 
-Pakiet NuGet jest planowany. Nie ma jeszcze terminu.
+Pakiet NuGet: przygotowany, jeszcze nie opublikowany (patrz "Publikacja NuGet" niżej).
 
 Projekt celuje w `net10.0`. Zależności: `DevExpress.Document.Processor` (komercyjna) i `QRCoder` (MIT).
+
+## Publikacja NuGet
+
+Stan: paczka jest przygotowana, jeszcze **nie opublikowana** na nuget.org. Instalacja z NuGet (`dotnet add package KsefPdf`) będzie możliwa po pierwszej publikacji. Paczka nie zawiera DevExpress. `DevExpress.Document.Processor` jest zwykłą zależnością NuGet, a licencję DevExpress masz mieć sam.
+
+Jak wydać wersję:
+
+1. W repozytorium: Settings → Secrets and variables → Actions → New repository secret. Nazwa: `NUGET_API_KEY`, wartość: klucz API z nuget.org (zakres: push, pakiet `KsefPdf`).
+2. Utwórz i wypchnij tag: `git tag v0.1.0 && git push --tag`.
+3. Workflow `.github/workflows/nuget.yml` zbuduje paczkę z wersją z tagu, wgra artefakt i wypchnie go na nuget.org tylko wtedy, gdy sekret istnieje.
+
+Ręczne uruchomienie workflow (workflow_dispatch) działa w trybie suchym: buduje i pakuje, ale niczego nie publikuje.
+
+Lokalnie: `dotnet pack src/KsefPdf/KsefPdf.csproj -c Release -o <katalog>`.
 
 ## Przykład użycia
 
@@ -107,9 +123,11 @@ Kod tego repozytorium: **MIT**, patrz [`LICENSE`](LICENSE). Licencja MIT dotyczy
 
 **KsefPdf turns a KSeF structured invoice (FA(3) XML) into a PDF visualization. No Node.js, no external services.**
 
+A C# port (independent reimplementation) of the visualization from the official [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) library (Node.js/TypeScript, version 1.1.48, MIT), built specifically for C#/.NET. Not a git fork: the code is written from scratch in C# and the visualization layout is reproduced. No Node.js needed.
+
 > **Important: DevExpress license required.** The PDF is rendered with `PdfDocumentProcessor` from the commercial NuGet package `DevExpress.Document.Processor` (tested with 26.1.7). You need your own DevExpress license. The repository ships no DevExpress binaries, licenses or keys.
 
-Install: from source for now (`dotnet add reference .../src/KsefPdf/KsefPdf.csproj`). A NuGet package is planned, with no date.
+Install: from source for now (`dotnet add reference .../src/KsefPdf/KsefPdf.csproj`). The NuGet package is prepared but not yet published.
 
 ```csharp
 using KsefPdf;

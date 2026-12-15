@@ -6,6 +6,25 @@
     <RootNamespace>KsefPdf</RootNamespace>
     <AssemblyName>KsefPdf</AssemblyName>
   </PropertyGroup>
+  <PropertyGroup Label="Paczka NuGet">
+    <PackageId>KsefPdf</PackageId>
+    <!-- Wersję można nadpisać: dotnet pack -p:Version=1.2.3 (workflow robi to z tagu v*). -->
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Authors>kashiash</Authors>
+    <Description>Port na C# (niezależna reimplementacja) wizualizacji z CIRFMF/ksef-pdf-generator 1.1.48 (Node.js, MIT). Generuje PDF-wizualizację faktury ustrukturyzowanej KSeF FA(3) z XML, bez Node.js i usług zewnętrznych. UWAGA: wymaga własnej, komercyjnej licencji DevExpress (pakiet DevExpress.Document.Processor jest zwykłą zależnością NuGet, nie jest w paczce). | C# port (independent reimplementation) of the CIRFMF/ksef-pdf-generator 1.1.48 visualization (Node.js, MIT). Generates a PDF visualization of a KSeF FA(3) structured invoice from XML, no Node.js or external services. NOTE: requires your own commercial DevExpress license (DevExpress.Document.Processor is a regular NuGet dependency and is not bundled).</Description>
+    <PackageTags>ksef;e-faktura;fa3;pdf;invoice;poland</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/kashiash/KsefPdf</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kashiash/KsefPdf</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
   <ItemGroup>
     <!-- Komercyjna zależność: wymaga licencji DevExpress (patrz README). -->
     <PackageReference Include="DevExpress.Document.Processor" Version="26.1.7" />
@@ -15,6 +34,7 @@
     <EmbeddedResource Include="Fonty\Roboto-Regular.ttf" LogicalName="Roboto-Regular.ttf" />
     <EmbeddedResource Include="Fonty\Roboto-Medium.ttf" LogicalName="Roboto-Medium.ttf" />
     <EmbeddedResource Include="kraje.txt" LogicalName="kraje.txt" />
-    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 </Project>

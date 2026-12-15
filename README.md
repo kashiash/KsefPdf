@@ -1,81 +1,131 @@
 # KsefPdf
 
-> **UWAGA / WARNING — wymagana licencja komercyjna DevExpress.**
-> Biblioteka rysuje PDF przez `PdfDocumentProcessor` z pakietu NuGet `DevExpress.Document.Processor` (testowana wersja 26.1.7). To pakiet komercyjny: do użycia potrzebujesz własnej licencji DevExpress. Repozytorium nie zawiera żadnych binariów, licencji ani kluczy DevExpress.
-> This library renders PDF through `PdfDocumentProcessor` from the commercial NuGet package `DevExpress.Document.Processor` (tested with 26.1.7). You need your own DevExpress license. The repository ships no DevExpress binaries, licenses or keys.
+[![Licencja: MIT](https://img.shields.io/badge/licencja-MIT-green.svg)](LICENSE)
+[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
 
-## Po polsku
+**KsefPdf zamienia XML faktury ustrukturyzowanej FA(3) z KSeF na PDF-wizualizację. Działa bez Node.js i bez zewnętrznych usług.**
 
-Biblioteka .NET (net10.0), która generuje PDF z faktury ustrukturyzowanej **KSeF w formacie FA(3)**. To niezależny port układu i treści wizualizacji z projektu [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) (MIT, wersja 1.1.48, commit d766b7b) do C#, bez Node.js i JavaScriptu. Obsługiwany jest wyłącznie FA(3).
+> **Ważne: licencja DevExpress.**
+> PDF jest rysowany przez `PdfDocumentProcessor` z komercyjnego pakietu NuGet `DevExpress.Document.Processor` (testowana wersja 26.1.7).
+> Żeby używać tej biblioteki, musisz mieć własną, komercyjną licencję DevExpress.
+> To repozytorium nie zawiera binariów, licencji ani kluczy DevExpress.
 
-### Użycie
+## Dla kogo
+
+- Dla programistów .NET, którzy pobierają faktury z KSeF i chcą dać użytkownikom czytelny PDF.
+- Dla firm, które mają już licencję DevExpress i nie chcą stawiać dodatkowych usług (Node.js, przeglądarka bez głowy, serwis w chmurze).
+
+## Instalacja
+
+Na razie bibliotekę dodajesz ze źródeł.
+
+1. Sklonuj repozytorium: `git clone https://github.com/kashiash/KsefPdf.git`
+2. Dodaj referencję do projektu:
+
+```
+dotnet add reference ścieżka/do/KsefPdf/src/KsefPdf/KsefPdf.csproj
+```
+
+Pakiet NuGet jest planowany. Nie ma jeszcze terminu.
+
+Projekt celuje w `net10.0`. Zależności: `DevExpress.Document.Processor` (komercyjna) i `QRCoder` (MIT).
+
+## Przykład użycia
 
 ```csharp
-byte[] xml = File.ReadAllBytes("faktura.xml");               // oryginalne bajty XML z KSeF
-string link = KsefPdfGenerator.LinkWeryfikacyjny(xml);        // link weryfikacyjny (KOD I)
+using KsefPdf;
+
+byte[] xml = File.ReadAllBytes("faktura.xml");           // oryginalne bajty XML z KSeF
+string link = KsefPdfGenerator.LinkWeryfikacyjny(xml);    // link weryfikacyjny (KOD I)
 byte[] pdf = KsefPdfGenerator.Generuj(xml, "numer-ksef", link);
 File.WriteAllBytes("faktura.pdf", pdf);
 ```
 
-- `Generuj(byte[] xml, string? numerKsef, string? linkWeryfikacyjny)` zwraca bajty PDF. `linkWeryfikacyjny = null` pomija kod QR.
-- `LinkWeryfikacyjny(byte[] xml, string adres = "https://qr.ksef.mf.gov.pl")` buduje link z NIP sprzedawcy, daty wystawienia i skrótu SHA-256 pliku.
-- Inna wersja schemy niż FA (3) kończy się `NotSupportedException`.
+Dwie metody publiczne w klasie `KsefPdfGenerator`:
 
-### Ograniczenia
+| Metoda | Co robi |
+|---|---|
+| `byte[] Generuj(byte[] xml, string? numerKsef, string? linkWeryfikacyjny)` | Zwraca bajty PDF. Gdy `linkWeryfikacyjny` jest `null`, kod QR jest pomijany. |
+| `string LinkWeryfikacyjny(byte[] xml, string adres = "https://qr.ksef.mf.gov.pl")` | Buduje link z NIP sprzedawcy, daty wystawienia i skrótu SHA-256 pliku XML. |
 
-- To niezależny port, nie oficjalna biblioteka Ministerstwa Finansów i nie ma jej wsparcia.
-- Brak gwarancji zgodności z wizualizacją MF. Przy rozbieżnościach źródłem prawdy jest XML faktury, nie PDF.
-- Kod QR nie został sprawdzony skanowaniem telefonem. Traktuj go jako niezweryfikowany.
-- Tylko FA(3). Starsze schematy nie są obsługiwane.
-- TODO: zależność od DevExpress jest jedynym komercyjnym elementem. Zamiana renderowania (`src/KsefPdf/Rysowanie.cs`) na darmowy silnik PDF jest możliwa, ale nie została zrobiona.
+Przekaż **oryginalne bajty** XML z KSeF. Skrót w linku liczy się z dokładnie tych bajtów.
+Dla innej wersji schemy niż FA(3) metoda `Generuj` rzuca `NotSupportedException`.
 
-### Budowanie i testy
+## Jak wygląda wynik
+
+Strona 1 PDF wygenerowanego z fikcyjnej faktury testowej (NIP 1111111111 i 2222222222, dane wymyślone):
+
+![Strona 1 przykładowego PDF](docs/przyklad-strona1.png)
+
+## Co jest w PDF
+
+| Element | Zawartość |
+|---|---|
+| Nagłówek | Logo tekstowe, numer faktury, rodzaj faktury, numer KSeF |
+| Sprzedawca i Nabywca | NIP, nazwa, adres, dane kontaktowe, oznaczenia JST i GV |
+| Szczegóły | Data wystawienia, kod waluty, dane faktur korygowanych |
+| Pozycje | Tabela wierszy: nazwa, cena, ilość, miara, stawka, wartość |
+| Podsumowanie VAT | Netto, podatek i brutto w podziale na stawki |
+| Płatność | Informacja o płatności, data zapłaty, forma płatności |
+| Kod QR | Kod z linkiem weryfikacyjnym i numerem KSeF pod spodem |
+| Stopka | Informacje ze stopki faktury i numeracja stron ("1 z 2") |
+
+Faktura może zająć kilka stron. Numer strony jest w dolnym marginesie.
+
+## Ograniczenia
+
+- Obsługiwany jest tylko schemat **FA(3)**. Starsze schematy nie działają.
+- To **nie jest oficjalna wizualizacja Ministerstwa Finansów**. Nie ma jej wsparcia.
+- Nie ma gwarancji, że PDF jest zgodny 1:1 z wizualizacją MF. **Źródłem prawdy jest XML faktury**, nie PDF.
+- Kod QR **nie był sprawdzony skanowaniem telefonem**. Traktuj go jako niezweryfikowany. Link pod kodem możesz otworzyć ręcznie.
+- Zależność od DevExpress jest jedynym komercyjnym elementem. Zamiana silnika PDF (`src/KsefPdf/Rysowanie.cs`) na darmowy jest możliwa, ale jeszcze nie zrobiona.
+
+## Testy i budowanie
 
 ```
 dotnet build -c Release
 dotnet test -c Release
 ```
 
-Testy używają wyłącznie syntetycznej, fikcyjnej faktury (`tests/KsefPdf.Tests/FakturaSyntetyczna.cs`).
+Testy używają wyłącznie syntetycznej, fikcyjnej faktury (`tests/KsefPdf.Tests/FakturaSyntetyczna.cs`). Do uruchomienia potrzebna jest licencja DevExpress.
 
-### Licencje
+## Pochodzenie i atrybucja
 
-MIT (kod tego repozytorium, patrz `LICENSE`). Składniki zewnętrzne i atrybucje: `THIRD-PARTY-NOTICES.txt` (ksef-pdf-generator MIT, Roboto Apache 2.0, QRCoder MIT).
+- Układ i treść wizualizacji to port do C# projektu [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) (licencja MIT, wersja 1.1.48, commit d766b7b). To niezależny port, nie oficjalny produkt CIRF ani MF.
+- Czcionki Roboto Regular i Roboto Medium: Google LLC, Apache License 2.0.
+- Kod QR: [QRCoder](https://github.com/codebude/QRCoder) 1.8.0, licencja MIT.
+
+Pełne teksty licencji: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+
+## Licencja
+
+Kod tego repozytorium: **MIT**, patrz [`LICENSE`](LICENSE). Licencja MIT dotyczy tylko tego kodu. DevExpress ma osobną, komercyjną licencję.
+
+---
 
 ## English
 
-A .NET (net10.0) library that renders a PDF from a **KSeF structured invoice in FA(3)** format. It is an independent C# port of the visual layout and content of [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) (MIT, version 1.1.48, commit d766b7b), with no Node.js or JavaScript. Only FA(3) is supported.
+**KsefPdf turns a KSeF structured invoice (FA(3) XML) into a PDF visualization. No Node.js, no external services.**
 
-### Usage
+> **Important: DevExpress license required.** The PDF is rendered with `PdfDocumentProcessor` from the commercial NuGet package `DevExpress.Document.Processor` (tested with 26.1.7). You need your own DevExpress license. The repository ships no DevExpress binaries, licenses or keys.
+
+Install: from source for now (`dotnet add reference .../src/KsefPdf/KsefPdf.csproj`). A NuGet package is planned, with no date.
 
 ```csharp
-byte[] xml = File.ReadAllBytes("invoice.xml");               // original XML bytes from KSeF
-string link = KsefPdfGenerator.LinkWeryfikacyjny(xml);        // verification link ("KOD I")
+using KsefPdf;
+
+byte[] xml = File.ReadAllBytes("invoice.xml");           // original XML bytes from KSeF
+string link = KsefPdfGenerator.LinkWeryfikacyjny(xml);    // verification link ("KOD I")
 byte[] pdf = KsefPdfGenerator.Generuj(xml, "ksef-number", link);
 File.WriteAllBytes("invoice.pdf", pdf);
 ```
 
 - `Generuj(byte[] xml, string? numerKsef, string? linkWeryfikacyjny)` returns the PDF bytes. A `null` link omits the QR code.
-- `LinkWeryfikacyjny(byte[] xml, string adres = "https://qr.ksef.mf.gov.pl")` builds the link from the seller's tax ID, the issue date and the file's SHA-256.
-- Any schema version other than FA (3) throws `NotSupportedException`.
+- `LinkWeryfikacyjny(byte[] xml, string adres = "https://qr.ksef.mf.gov.pl")` builds the link from the seller's tax ID, issue date and the file's SHA-256.
+- Any schema other than FA(3) throws `NotSupportedException`.
 
-### Limitations
+Limitations: FA(3) only. Not the official Ministry of Finance visualization, and no 1:1 guarantee; the invoice XML is the source of truth. The QR code has not been verified by scanning with a phone.
 
-- Independent port: not the official Ministry of Finance library and not supported by it.
-- No guarantee of parity with the official visualization. If they differ, the invoice XML is the source of truth, not the PDF.
-- The QR code has not been verified by scanning with a phone. Treat it as unverified.
-- FA(3) only.
-- TODO: DevExpress is the only commercial dependency. Replacing the renderer (`src/KsefPdf/Rysowanie.cs`) with a free PDF engine is possible but not done.
+Tests: `dotnet test -c Release` (synthetic, fictitious invoice only; a DevExpress license is needed).
 
-### Build and test
-
-```
-dotnet build -c Release
-dotnet test -c Release
-```
-
-Tests use a synthetic, fictitious invoice only.
-
-### License
-
-MIT for this repository's code (see `LICENSE`). Third-party components and attributions: `THIRD-PARTY-NOTICES.txt` (ksef-pdf-generator MIT, Roboto Apache 2.0, QRCoder MIT).
+Attribution: layout ported from [CIRFMF/ksef-pdf-generator](https://github.com/CIRFMF/ksef-pdf-generator) (MIT); Roboto fonts (Apache 2.0); QRCoder (MIT). See `THIRD-PARTY-NOTICES.txt`. This repository's code is MIT-licensed (see `LICENSE`).
